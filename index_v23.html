@@ -7,17 +7,36 @@
   <script src="/plotly.min.js"></script>
   <style>
     :root {
-      --page: #f5f6f8;
+      --left-column-width: 206px;
+      --command-column-width: 300px;
+      --page: #ffffff;
       --panel: #ffffff;
-      --border: #d9dde3;
-      --text: #1e2630;
-      --muted: #66717f;
+      --border: #d0d5dc;
+      --text: #20252b;
+      --muted: #59616b;
       --accent: #215fa6;
       --accent-dark: #174878;
       --danger: #a92d2d;
+      --danger-surface: #fff0f0;
       --success: #1e7a3d;
       --warning: #a36b16;
-      --chip: #edf2f8;
+      --chip: #f2f4f7;
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --page: #11161d;
+      --panel: #1b222b;
+      --border: #35404e;
+      --text: #e5ebf2;
+      --muted: #a8b3c2;
+      --accent: #4b91e2;
+      --accent-dark: #3477c5;
+      --danger: #ff7777;
+      --danger-surface: #351f23;
+      --success: #68d391;
+      --warning: #f2bd55;
+      --chip: #27313d;
     }
 
     * { box-sizing: border-box; }
@@ -33,6 +52,8 @@
       font: inherit;
     }
 
+    h1, h2, h3 { text-align: left; }
+
     header {
       position: sticky;
       top: 0;
@@ -41,7 +62,7 @@
       align-items: center;
       gap: 10px;
       padding: 10px 16px;
-      background: rgba(255, 255, 255, 0.97);
+      background: var(--panel);
       border-bottom: 1px solid var(--border);
     }
 
@@ -52,9 +73,14 @@
     }
 
     button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      vertical-align: middle;
       border: 1px solid var(--border);
-      border-radius: 8px;
-      background: #fff;
+      border-radius: 3px;
+      background: var(--panel);
       color: var(--text);
       padding: 8px 11px;
       cursor: pointer;
@@ -90,8 +116,8 @@
       min-height: 42px;
       padding: 10px 12px;
       border: 1px solid var(--border);
-      border-radius: 8px;
-      background: #fff;
+      border-radius: 3px;
+      background: var(--panel);
       color: var(--muted);
     }
 
@@ -107,19 +133,67 @@
       background: #fff7f7;
     }
 
+    :root[data-theme="dark"] #message.success { background: #173024; }
+    :root[data-theme="dark"] #message.error { background: var(--danger-surface); }
+    :root[data-theme="dark"] input,
+    :root[data-theme="dark"] select,
+    :root[data-theme="dark"] textarea { background: #242d38; color: var(--text); border-color: var(--border); }
+    :root[data-theme="dark"] .data-item,
+    :root[data-theme="dark"] .switch-validation-status,
+    :root[data-theme="dark"] th { background: #242d38; color: var(--text); }
+    :root[data-theme="dark"] #map-panel { background: var(--page); }
+    :root[data-theme="dark"] #grid-map .xgrid path,
+    :root[data-theme="dark"] #grid-map .ygrid path { stroke: #394554 !important; }
+    :root[data-theme="dark"] #grid-map .heatmaplayer image { filter: brightness(0.42); }
+    :root[data-theme="dark"] #grid-map .xtick text,
+    :root[data-theme="dark"] #grid-map .ytick text,
+    :root[data-theme="dark"] #grid-map .gtitle,
+    :root[data-theme="dark"] #grid-map .main-svg text { fill: #dce4ed !important; }
+    :root[data-theme="dark"] .text-interface-link,
+    :root[data-theme="dark"] header button { background: var(--panel); color: var(--text); }
+    :root[data-theme="dark"] #map-hover-info { background: rgba(27, 34, 43, 0.96); }
+    :root[data-theme="dark"] .unit-card,
+    :root[data-theme="dark"] .command-section,
+    :root[data-theme="dark"] .execute-block,
+    :root[data-theme="dark"] .execute-actions,
+    :root[data-theme="dark"] .score-history { background: var(--panel); }
+    :root[data-theme="dark"] .switch-validation-status { color: var(--muted); }
+
     .layout {
       display: grid;
-      grid-template-columns: 270px minmax(620px, 1fr) 410px;
-      gap: 10px;
+      grid-template-columns: var(--left-column-width) 10px minmax(360px, 1fr) 10px var(--command-column-width);
       padding: 10px 12px 16px;
-      align-items: start;
+      align-items: stretch;
     }
+
+    .column-resizer {
+      align-self: stretch;
+      min-height: 120px;
+      cursor: col-resize;
+      touch-action: none;
+      display: flex;
+      justify-content: center;
+      outline: none;
+    }
+
+    .column-resizer::after {
+      content: "";
+      width: 3px;
+      margin: 8px 0;
+      border-radius: 3px;
+      background: transparent;
+      transition: background-color 120ms ease;
+    }
+
+    .column-resizer:hover::after,
+    .column-resizer:focus-visible::after,
+    .column-resizer.dragging::after { background: var(--accent); }
 
     .panel {
       min-width: 0;
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 0;
     }
 
     .panel-title {
@@ -134,31 +208,6 @@
     #command-column {
       max-height: calc(100vh - 128px);
       overflow-y: auto;
-    }
-
-    .summary-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      padding: 10px;
-    }
-
-    .metric {
-      padding: 9px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: #fafbfd;
-    }
-
-    .metric-label {
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    .metric-value {
-      margin-top: 3px;
-      font-size: 17px;
-      font-weight: 650;
     }
 
     details {
@@ -203,50 +252,154 @@
 
     #map-panel {
       overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      height: max(600px, calc(100vh - 145px));
+      min-height: 600px;
     }
 
     .map-workspace {
       display: grid;
-      grid-template-columns: minmax(620px, 1fr) 300px;
-      min-height: max(760px, calc(100vh - 145px));
+      grid-template-columns: minmax(0, 1fr) 300px;
+      flex: 1;
+      min-height: 0;
+      width: 100%;
       align-items: stretch;
     }
 
-    #grid-map {
-      width: 100%;
-      height: max(760px, calc(100vh - 145px));
-      min-height: 760px;
-    }
-
-    .pixel-inspector {
-      min-width: 0;
-      border-left: 1px solid var(--border);
-      padding: 12px 10px;
-      background: #fbfcfd;
-    }
-
-    .pixel-inspector-heading {
+    #map-side-panel {
+      grid-column: 2;
       display: grid;
-      gap: 7px;
-      margin-bottom: 10px;
-      font-size: 13px;
-      color: var(--muted);
+      grid-template-rows: minmax(0, 1fr) auto;
+      gap: 10px;
+      min-height: 0;
+      padding: 10px;
     }
 
-    #pixel-readout {
-      min-height: 58px;
-      color: var(--text);
-      font-weight: 600;
-      line-height: 1.45;
-    }
-
-    #pixel-zoom {
+    #grid-map {
+      grid-column: 1;
       width: 100%;
-      height: 360px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: #fff;
+      height: 100%;
+      min-height: 0;
     }
+
+    #grid-map .hoverlayer { display: none; }
+
+    #grid-map .scatterlayer .map-hover-ring {
+      fill: none;
+      stroke: #39FF14;
+      stroke-width: 2.5;
+      filter: drop-shadow(0 0 3px #39FF14);
+      vector-effect: non-scaling-stroke;
+      opacity: 0;
+      pointer-events: none;
+      transform-box: fill-box;
+      transform-origin: center;
+      transform: scale(0.72);
+      transition: opacity 160ms ease-out, transform 160ms ease-out;
+    }
+
+    #grid-map .scatterlayer .map-hover-ring.visible { opacity: 1; transform: scale(1); }
+
+    #map-hover-info {
+      font-family: Consolas, monospace;
+      align-self: center;
+      min-width: 0;
+      max-height: 72%;
+      box-sizing: border-box;
+      padding: 10px;
+      overflow-y: auto;
+      border-left: 2px solid var(--border);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.45;
+      overflow-wrap: anywhere;
+    }
+
+    #map-hover-info h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 650;
+    }
+
+    #map-hover-details { color: var(--muted); white-space: pre-line; }
+
+    #map-legend {
+      width: 100%;
+      max-height: none;
+      overflow: visible;
+      border: 0;
+      border-left: 2px solid var(--border);
+      border-radius: 0;
+      background: transparent;
+      color: var(--text);
+      font: 12px/1.3 Consolas, monospace;
+      padding: 10px;
+    }
+
+    #map-legend h3 {
+      padding: 0;
+      margin: 0 0 8px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .legend-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px 10px;
+      padding: 0;
+    }
+
+    .legend-item { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .legend-swatch { flex: 0 0 22px; height: 10px; position: relative; }
+    .legend-line-live::before, .legend-line-off::before, .legend-line-unknown::before,
+    .legend-line-route::before, .legend-road::before {
+      content: ""; position: absolute; left: 0; right: 0; top: 4px; border-top: 3px solid;
+    }
+    .legend-line-live::before { border-color: #18C937; }
+    .legend-line-off::before { border-color: #777C82; }
+    .legend-line-unknown::before { border-color: #F0A000; border-top-style: dashed; }
+    .legend-line-route::before { border-color: #2678FF; border-top-style: dashed; }
+    .legend-road::before { border-color: #9AA0A6; border-top-width: 6px; top: 2px; }
+    .legend-dot-live::before, .legend-dot-off::before, .legend-dot-unknown::before,
+    .legend-terminal::before, .legend-fault::before {
+      position: absolute; left: 6px; top: 0; width: 10px; height: 10px;
+      border-radius: 50%; content: "";
+    }
+    .legend-dot-live::before { background: #18C937; }
+    .legend-dot-off::before { background: #777C82; }
+    .legend-dot-unknown::before { background: #F0A000; }
+    .legend-terminal::before { border: 2px solid #20252B; background: transparent; }
+    .legend-fault::before { content: "×"; border-radius: 0; color: #B00000; font: 18px/10px Consolas, monospace; }
+    .legend-switch::before, .legend-switch::after {
+      position: absolute; top: 1px; width: 8px; height: 8px; border: 2px solid #111;
+      border-radius: 50%; background: #fff; content: "";
+    }
+    .legend-switch::before { left: 0; }
+    .legend-switch::after { right: 0; }
+    .legend-switch .legend-blade {
+      position: absolute; left: 7px; top: 5px; width: 12px; height: 2px;
+      background: #E02020; transform: rotate(-28deg); transform-origin: left center;
+    }
+    .legend-switch-closed .legend-blade { background: #18C937; transform: none; }
+    .legend-unit-rc::before, .legend-unit-pac::before, .legend-unit-mps::before {
+      position: absolute; left: 1px; top: -1px; width: 20px; height: 12px;
+      border: 1px solid #20252B; border-radius: 4px; content: "";
+    }
+    .legend-unit-rc::before { background: #4AA3FF; }
+    .legend-unit-pac::before { background: #B56CE3; }
+    .legend-unit-mps::before { background: #F2CC16; }
+    .legend-range::before { content: ""; position: absolute; top: -1px; left: 5px; width: 12px; height: 12px; border: 2px dashed #64B5F6; border-radius: 50%; }
+    .legend-source::before, .legend-source-out::before {
+      content: "~"; position: absolute; top: -1px; left: 4px; width: 14px; height: 14px;
+      border: 2px solid #18C937; border-radius: 50%; color: #18C937;
+      background: transparent; font: 10px/11px Consolas, monospace; text-align: center;
+    }
+    .legend-source-out::before { border-color: #E02020; color: #E02020; }
+    .legend-line-route::after { content: ""; position: absolute; right: 0; top: 1px; border-left: 6px solid #2678FF; border-top: 4px solid transparent; border-bottom: 4px solid transparent; }
+
+    #status-column .score-panel { margin: 0; padding: 9px; border-top: 0; }
 
     .status-section-label {
       padding: 9px 12px 5px;
@@ -257,6 +410,26 @@
       text-transform: uppercase;
       letter-spacing: 0.04em;
     }
+
+    .data-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 5px;
+      padding: 8px;
+    }
+
+    .score-panel .data-grid { padding: 0; }
+
+    .data-item {
+      min-width: 0;
+      padding: 6px;
+      border: 1px solid transparent;
+      border-radius: 0;
+      background: #f6f7f8;
+    }
+
+    .data-label { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+    .data-value { margin-top: 3px; font-size: 14px; font-weight: 650; overflow-wrap: anywhere; }
 
     .object-details {
       border-top: 1px solid var(--border);
@@ -376,17 +549,22 @@
 
     .switch-grid {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 5px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 1px;
+      row-gap: 5px;
     }
 
     .switch-validation-actions {
       display: grid;
-      grid-template-columns: 150px 1fr;
+      grid-template-columns: 1fr;
       gap: 7px;
       align-items: stretch;
       margin-top: 8px;
     }
+
+    .switch-validation-actions button { width: 100%; }
+
+    .switch-validation-status:empty { display: none; }
 
     .switch-validation-status {
       min-height: 34px;
@@ -399,6 +577,7 @@
       color: var(--muted);
       font-size: 11px;
       line-height: 1.35;
+      overflow-wrap: anywhere;
     }
 
     .switch-validation-status.success {
@@ -415,18 +594,83 @@
 
     .switch-card {
       min-width: 0;
-      padding: 5px;
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      background: #fafbfd;
-      text-align: center;
+      padding: 2px 0;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      text-align: left;
     }
 
     .switch-line {
-      display: grid;
-      justify-items: center;
-      gap: 3px;
-      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 4px;
+      min-height: 32px;
+    }
+
+    .switch-line strong {
+      min-width: 0;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .switch-card.pending .switch-line strong { color: var(--accent-dark); }
+
+    .switch {
+      --button-width: 3.5em;
+      --button-height: 2em;
+      --toggle-diameter: 1.5em;
+      --button-toggle-offset: calc((var(--button-height) - var(--toggle-diameter)) / 2);
+      --toggle-shadow-offset: 10px;
+      --toggle-wider: 3em;
+      --color-grey: #cccccc;
+      --color-green: #2e9b50;
+      --color-red: #d64545;
+      position: relative;
+      display: inline-block;
+      width: var(--button-width);
+      height: var(--button-height);
+      cursor: pointer;
+    }
+
+    .switch .slider {
+      display: inline-block;
+      width: var(--button-width);
+      height: var(--button-height);
+      background-color: var(--color-red);
+      border-radius: calc(var(--button-height) / 2);
+      position: relative;
+      transition: 0.3s all ease-in-out;
+    }
+
+    .switch .slider::after {
+      content: "";
+      display: inline-block;
+      width: var(--toggle-diameter);
+      height: var(--toggle-diameter);
+      background-color: #fff;
+      border-radius: calc(var(--toggle-diameter) / 2);
+      position: absolute;
+      left: 0;
+      top: var(--button-toggle-offset);
+      transform: translateX(var(--button-toggle-offset));
+      box-shadow: var(--toggle-shadow-offset) 0 calc(var(--toggle-shadow-offset) * 4) rgba(0, 0, 0, 0.1);
+      transition: 0.3s all ease-in-out;
+    }
+
+    .switch input[type="checkbox"] { display: none; }
+
+    .switch input[type="checkbox"]:checked + .slider { background-color: var(--color-green); }
+
+    .switch input[type="checkbox"]:checked + .slider::after {
+      transform: translateX(calc(var(--button-width) - var(--toggle-diameter) - var(--button-toggle-offset)));
+      box-shadow: calc(var(--toggle-shadow-offset) * -1) 0 calc(var(--toggle-shadow-offset) * 4) rgba(0, 0, 0, 0.1);
+    }
+
+    .switch input[type="checkbox"]:disabled + .slider { cursor: not-allowed; }
+    .switch input[type="checkbox"][data-unavailable="1"] + .slider {
+      background-color: var(--color-grey);
     }
 
     .badge {
@@ -439,28 +683,22 @@
       font-weight: 600;
     }
 
-    .badge.closed { color: #176b34; background: #e7f5ec; }
-    .badge.opened { color: #9b2626; background: #fbeaea; }
     .badge.unknown { color: #5f6670; background: #eceef1; }
-    .badge.idle { color: #5f6670; background: #eceef1; }
+    .badge.idle { color: var(--muted); }
     .badge.moving { color: #176b34; background: #e7f5ec; }
     .badge.repairing { color: #9b2626; background: #fbeaea; }
     .badge.supplying { color: #6c3483; background: #f2e8f7; }
     .badge.analyzing { color: #9A4D00; background: #FFF0DF; }
     .badge.pending { color: var(--warning); background: #fff2d8; }
 
-    .switch-card button {
-      width: 100%;
-      padding: 4px 2px;
-      font-size: 11px;
-    }
-
     .unit-card {
       margin-top: 9px;
       padding: 10px;
       border: 1px solid var(--border);
-      border-radius: 9px;
-      background: #fafbfd;
+      border-radius: 0;
+      border-color: transparent;
+      border-top: 1px solid var(--border);
+      background: #fff;
     }
 
     .unit-heading {
@@ -590,8 +828,8 @@
       margin-top: 8px;
       padding: 7px;
       border-radius: 6px;
-      background: #eef3f8;
-      color: #344251;
+      background: var(--chip);
+      color: var(--muted);
       font-size: 12px;
     }
 
@@ -601,9 +839,16 @@
       gap: 7px;
       padding: 10px;
       border-bottom: 1px solid var(--border);
-      background: #f8fbff;
+      background: #fff;
     }
 
+    .execute-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    .execute-header-button, header #execute-step { display: none; }
     .execute-block button {
       width: 100%;
     }
@@ -612,6 +857,44 @@
       color: var(--muted);
       font-size: 12px;
       line-height: 1.4;
+    }
+
+    .button-tooltip-bubble {
+      position: fixed;
+      z-index: 200;
+      max-width: min(280px, calc(100vw - 24px));
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--chip);
+      color: var(--text);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+      pointer-events: none;
+    }
+
+    .button-tooltip-bubble[hidden] { display: none; }
+
+    .button-tooltip-bubble::after {
+      content: "";
+      position: absolute;
+      left: var(--arrow-left, 50%);
+      bottom: 0;
+      width: 10px;
+      height: 10px;
+      background: inherit;
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      transform: translate(-50%, calc(50% + 1px)) rotate(45deg);
+    }
+
+    .button-tooltip-bubble.below::after {
+      top: 0;
+      bottom: auto;
+      transform: translate(-50%, calc(-50% - 1px)) rotate(225deg);
     }
 
     .busy-overlay {
@@ -636,6 +919,8 @@
       border-top: 1px solid var(--border);
     }
 
+    #download-state { width: 100%; }
+
     .score-panel h3,
     .scenario-setup h3 {
       margin: 0 0 8px;
@@ -659,44 +944,19 @@
       padding: 6px 7px;
     }
 
-    .score-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-    }
-
-    .score-item {
-      padding: 7px;
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      background: #fff;
-    }
-
-    .score-item-label {
-      color: var(--muted);
-      font-size: 11px;
-    }
-
-    .score-item-value {
-      margin-top: 2px;
-      font-size: 14px;
-      font-weight: 700;
-      overflow-wrap: anywhere;
-    }
-
     .score-status {
       margin-top: 7px;
       padding: 7px;
       border-radius: 7px;
-      background: #eef3f8;
-      color: #344251;
+      background: var(--chip);
+      color: var(--muted);
       font-size: 11px;
       line-height: 1.4;
     }
 
     .score-status.locked,
     .score-status.ended {
-      background: #fff0f0;
+      background: var(--danger-surface);
       color: var(--danger);
     }
 
@@ -707,6 +967,11 @@
       color: var(--muted);
       font: 11px/1.35 Consolas, monospace;
       white-space: pre-wrap;
+    }
+
+    .score-plots-link {
+      width: 100%;
+      margin: 5px 0;
     }
 
     .scenario-note {
@@ -753,12 +1018,20 @@
     .text-interface-link {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
+      text-align: center;
+      vertical-align: middle;
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: 3px;
       background: #fff;
       color: var(--text);
       padding: 8px 11px;
       text-decoration: none;
+      cursor: pointer;
+    }
+
+    .text-interface-link:hover {
+      border-color: var(--accent);
     }
 
     .game-ended-note {
@@ -771,17 +1044,12 @@
       line-height: 1.4;
     }
 
-    @media (max-width: 1120px) {
-      .layout {
-        grid-template-columns: 280px minmax(500px, 1fr);
-      }
-      #command-column {
-        grid-column: 1 / -1;
-        max-height: none;
-      }
-      .map-workspace {
-        grid-template-columns: minmax(520px, 1fr) 250px;
-      }
+    @media (max-width: 1240px) {
+      .layout { grid-template-columns: var(--left-column-width) minmax(300px, 1fr) var(--command-column-width); gap: 10px; }
+      .column-resizer { display: none; }
+      #command-column { grid-column: 1 / -1; max-height: none; }
+      .map-workspace { grid-template-columns: minmax(0, 1fr) 250px; }
+      #grid-map { width: 100%; }
     }
 
     @media (max-width: 820px) {
@@ -789,18 +1057,21 @@
       header h1 { width: 100%; }
       .layout { grid-template-columns: 1fr; }
       #status-column, #command-column { max-height: none; }
-      .map-workspace { grid-template-columns: 1fr; }
-      .pixel-inspector { border-left: 0; border-top: 1px solid var(--border); }
-      #grid-map { min-height: 560px; }
+      #map-panel { height: 620px; min-height: 560px; }
+      #grid-map { min-height: 0; }
+      .map-workspace { grid-template-columns: minmax(0, 1fr) 220px; }
     }
   </style>
+  <script>try { document.documentElement.dataset.theme = localStorage.getItem("dsr-theme") || "light"; } catch (_) {}</script>
 </head>
 <body>
   <header>
     <h1>DSR Grid Map V23-HF4</h1>
+    <a class="text-interface-link" href="/inspector">Status &amp; Inspector</a>
     <a class="text-interface-link" href="/text" target="_blank">Text Interface</a>
+    <button id="theme-toggle" type="button" aria-pressed="false">Dark theme</button>
     <button id="load-base">Load Base Map</button>
-    <button id="load-scenario">Reset Fault Scenario</button>
+    <button id="load-scenario">Reset</button>
     <button id="execute-step" class="primary">Execute Current Step</button>
     <button id="exit-server" class="danger">Exit</button>
   </header>
@@ -809,58 +1080,67 @@
 
   <main class="layout">
     <section id="status-column" class="panel">
+      <h2 class="panel-title">Score</h2>
+      <section class="score-panel">
+        <div class="score-input-row"><input id="max-time-step" type="text" inputmode="numeric" value="20" aria-label="Maximum time step N"><button id="apply-max-time" type="button">Apply N</button></div>
+        <div id="score-grid" class="data-grid"></div>
+        <div id="score-status" class="score-status">Load a fault scenario to start scoring.</div>
+        <div id="score-history" class="score-history"></div>
+        <a class="text-interface-link score-plots-link" href="/score-plots" target="_blank" rel="noopener">Score &amp; E Plots</a>
+        <button id="download-state" class="primary" type="button">Export State JSON</button>
+      </section>
       <h2 class="panel-title">Simulator Status</h2>
-      <div id="summary-grid" class="summary-grid"></div>
-      <div id="status-tables"></div>
+        <div id="summary-grid" class="data-grid"></div>
     </section>
+    <div class="column-resizer" data-resize="left" role="separator" aria-label="Resize Score and Status column" aria-orientation="vertical" aria-valuemin="160" aria-valuemax="420" tabindex="0"></div>
 
     <section id="map-panel" class="panel">
       <div class="map-workspace">
         <div id="grid-map"></div>
-        <aside class="pixel-inspector">
-          <div class="pixel-inspector-heading">
-            <strong>Pixel Inspector</strong>
-            <span id="pixel-readout">Move the mouse over the map.</span>
-          </div>
-          <div id="pixel-zoom"></div>
-          <section class="score-panel">
-            <h3>Game Score</h3>
-            <div class="score-input-row">
-              <input id="max-time-step" type="text" inputmode="numeric" value="20" aria-label="Maximum time step N">
-              <button id="apply-max-time" type="button">Apply N</button>
-            </div>
-            <div id="score-grid" class="score-grid"></div>
-            <div id="score-status" class="score-status">Load a fault scenario to start scoring.</div>
-            <div id="score-history" class="score-history"></div>
-            <button id="download-state" type="button">Download Current State JSON</button>
+        <div id="map-side-panel">
+          <section id="map-hover-info" aria-live="polite" aria-label="Hovered map element details">
+            <h3 id="map-hover-title">Map details</h3>
+            <div id="map-hover-details">Hover over a map element to see its details.</div>
           </section>
-        </aside>
+          <section id="map-legend" aria-label="Map legend">
+            <h3>Map legend</h3>
+          <div class="legend-grid">
+            <div class="legend-item"><span class="legend-swatch legend-line-live"></span><span>Energized line</span></div>
+            <div class="legend-item"><span class="legend-swatch legend-line-off"></span><span>De-energized line</span></div>
+            <div class="legend-item"><span class="legend-swatch legend-line-unknown"></span><span>Unknown line</span></div>
+            <div class="legend-item"><span class="legend-swatch legend-road"></span><span>Road</span></div>
+            <div class="legend-item"><span class="legend-swatch legend-dot-live"></span><span>Energized node</span></div>
+            <div class="legend-item"><span class="legend-swatch legend-dot-off"></span><span>De-energized node</span></div>
+            <div class="legend-item"><span class="legend-swatch legend-dot-unknown"></span><span>Unknown node</span></div>
+            <div class="legend-item"><span class="legend-swatch legend-terminal"></span><span>Open terminal</span></div>
+            <div class="legend-item"><span class="legend-swatch legend-source"></span><span>Source available</span></div>
+            <div class="legend-item"><span class="legend-swatch legend-source-out"></span><span>Source outage</span></div>
+            <div class="legend-item"><span class="legend-swatch legend-switch legend-switch-open"><i class="legend-blade"></i></span><span>Open switch</span></div>
+            <div class="legend-item"><span class="legend-swatch legend-switch legend-switch-closed"><i class="legend-blade"></i></span><span>Closed switch</span></div>
+            <div class="legend-item"><span class="legend-swatch legend-fault"></span><span>Active fault</span></div>
+            <div class="legend-item"><span class="legend-swatch legend-unit-rc"></span><span>RC repair crew</span></div>
+            <div class="legend-item"><span class="legend-swatch legend-unit-pac"></span><span>PAC assessment crew</span></div>
+            <div class="legend-item"><span class="legend-swatch legend-unit-mps"></span><span>MPS mobile source</span></div>
+            <div class="legend-item"><span class="legend-swatch legend-range"></span><span>Inspection range</span></div>
+            <div class="legend-item"><span class="legend-swatch legend-line-route"></span><span>Active route</span></div>
+          </div>
+          </section>
+        </div>
       </div>
     </section>
+    <div class="column-resizer" data-resize="commands" role="separator" aria-label="Resize Commands column" aria-orientation="vertical" aria-valuemin="280" aria-valuemax="420" tabindex="0"></div>
 
     <section id="command-column" class="panel">
-      <h2 class="panel-title">Current-Step Commands</h2>
       <div class="execute-block">
-        <button id="execute-step-side" class="primary">Execute Current Step</button>
-        <button id="download-commands" type="button">Download Pending Commands JSON</button>
-        <div class="small-note">
-          All pending Switch and Object commands are validated as one atomic batch. The map updates once after the complete time step.
-        </div>
+        <div class="execute-actions"><button id="execute-step-side" class="primary" data-tooltip="Pending Switch and Object commands are validated as one atomic batch. The map updates once after the complete time step.">Execute</button><button id="download-commands" class="primary" type="button">Download JSON</button></div>
+        <button id="execute-step" class="primary execute-header-button">Execute Current Step</button>
       </div>
       <div class="command-section">
-        <h3>Switch Commands</h3>
+        <h3>Switches</h3>
         <div id="switch-commands" class="switch-grid"></div>
-        <div class="switch-validation-actions">
-          <button id="validate-switches" type="button">Validate Switch Plan</button>
-          <div id="switch-validation-status" class="switch-validation-status">
-            Set provisional Switch actions, then validate them before entering MPS power.
-          </div>
-        </div>
+        <div class="switch-validation-actions"><button id="validate-switches" class="primary" type="button" data-tooltip="Set provisional switch actions, then validate them before entering MPS power.">Verify Plan</button><div id="switch-validation-status" class="switch-validation-status"></div></div>
       </div>
-      <div class="command-section">
-        <h3>Object Commands</h3>
-        <div id="mobile-commands"></div>
-      </div>
+      <div class="command-section"><h3>Objects</h3><div id="mobile-commands"></div></div>
     </section>
   </main>
 
@@ -878,6 +1158,155 @@
     const messageElement = document.getElementById("message");
     const busyOverlay = document.getElementById("busy-overlay");
 
+    const resizableColumns = {
+      left: {property: "--left-column-width", min: 160, max: 420, direction: 1},
+      commands: {property: "--command-column-width", min: 280, max: 420, direction: -1},
+    };
+
+    function setColumnWidth(name, width, persist = false) {
+      const config = resizableColumns[name];
+      if (!config) return;
+      const nextWidth = Math.round(Math.min(config.max, Math.max(config.min, width)));
+      document.documentElement.style.setProperty(config.property, `${nextWidth}px`);
+      const handle = document.querySelector(`[data-resize="${name}"]`);
+      handle?.setAttribute("aria-valuenow", String(nextWidth));
+      if (persist) {
+        try { localStorage.setItem(`dsr-column-${name}-width`, String(nextWidth)); } catch (_) {}
+      }
+      requestAnimationFrame(() => {
+        const map = document.getElementById("grid-map");
+        if (map?.data?.length) Plotly.Plots.resize(map);
+      });
+    }
+
+    function initializeColumnResizers() {
+      for (const [name, config] of Object.entries(resizableColumns)) {
+        let width = parseFloat(getComputedStyle(document.documentElement).getPropertyValue(config.property)) || config.min;
+        try {
+          const stored = Number(localStorage.getItem(`dsr-column-${name}-width`));
+          if (Number.isFinite(stored) && stored > 0) width = stored;
+        } catch (_) {}
+        setColumnWidth(name, width);
+
+        const handle = document.querySelector(`[data-resize="${name}"]`);
+        if (!handle) continue;
+        handle.addEventListener("pointerdown", event => {
+          if (window.innerWidth <= 1240) return;
+          event.preventDefault();
+          const startX = event.clientX;
+          const startWidth = parseFloat(getComputedStyle(document.documentElement).getPropertyValue(config.property)) || 0;
+          handle.classList.add("dragging");
+          document.body.style.cursor = "col-resize";
+          document.body.style.userSelect = "none";
+          handle.setPointerCapture(event.pointerId);
+
+          const move = moveEvent => {
+            if (moveEvent.pointerId !== event.pointerId) return;
+            setColumnWidth(name, startWidth + (moveEvent.clientX - startX) * config.direction);
+          };
+          const finish = finishEvent => {
+            if (finishEvent.pointerId !== event.pointerId) return;
+            handle.removeEventListener("pointermove", move);
+            handle.removeEventListener("pointerup", finish);
+            handle.removeEventListener("pointercancel", finish);
+            handle.classList.remove("dragging");
+            document.body.style.cursor = "";
+            document.body.style.userSelect = "";
+            handle.releasePointerCapture(event.pointerId);
+            const currentWidth = parseFloat(getComputedStyle(document.documentElement).getPropertyValue(config.property)) || startWidth;
+            setColumnWidth(name, currentWidth, true);
+          };
+          handle.addEventListener("pointermove", move);
+          handle.addEventListener("pointerup", finish);
+          handle.addEventListener("pointercancel", finish);
+        });
+
+        handle.addEventListener("keydown", event => {
+          if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+          event.preventDefault();
+          const currentWidth = parseFloat(getComputedStyle(document.documentElement).getPropertyValue(config.property)) || 0;
+          const delta = (event.key === "ArrowRight" ? 12 : -12) * config.direction;
+          setColumnWidth(name, currentWidth + delta, true);
+        });
+      }
+    }
+
+    initializeColumnResizers();
+
+    const buttonTooltipBubble = document.createElement("div");
+    buttonTooltipBubble.className = "button-tooltip-bubble";
+    buttonTooltipBubble.id = "button-tooltip-bubble";
+    buttonTooltipBubble.setAttribute("role", "tooltip");
+    buttonTooltipBubble.hidden = true;
+    document.body.appendChild(buttonTooltipBubble);
+    let activeTooltipButton = null;
+
+    function hideButtonTooltip() {
+      if (activeTooltipButton) {
+        const describedBy = (activeTooltipButton.getAttribute("aria-describedby") || "")
+          .split(/\s+/).filter(id => id && id !== buttonTooltipBubble.id);
+        if (describedBy.length) activeTooltipButton.setAttribute("aria-describedby", describedBy.join(" "));
+        else activeTooltipButton.removeAttribute("aria-describedby");
+      }
+      activeTooltipButton = null;
+      buttonTooltipBubble.hidden = true;
+      buttonTooltipBubble.classList.remove("below");
+    }
+
+    function showButtonTooltip(button) {
+      const text = button?.dataset.tooltip;
+      if (!text) return;
+      activeTooltipButton = button;
+      buttonTooltipBubble.textContent = text;
+      buttonTooltipBubble.hidden = false;
+      const describedBy = new Set((button.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean));
+      describedBy.add(buttonTooltipBubble.id);
+      button.setAttribute("aria-describedby", [...describedBy].join(" "));
+
+      const rect = button.getBoundingClientRect();
+      const bubbleRect = buttonTooltipBubble.getBoundingClientRect();
+      const left = Math.max(12, Math.min(
+        window.innerWidth - bubbleRect.width - 12,
+        rect.left + (rect.width - bubbleRect.width) / 2
+      ));
+      const aboveTop = rect.top - bubbleRect.height - 10;
+      const placeBelow = aboveTop < 8;
+      buttonTooltipBubble.classList.toggle("below", placeBelow);
+      buttonTooltipBubble.style.left = `${left}px`;
+      buttonTooltipBubble.style.top = `${placeBelow ? rect.bottom + 10 : aboveTop}px`;
+      const arrowLeft = Math.max(10, Math.min(
+        buttonTooltipBubble.clientWidth - 10,
+        rect.left + rect.width / 2 - left - buttonTooltipBubble.clientLeft
+      ));
+      buttonTooltipBubble.style.setProperty("--arrow-left", `${arrowLeft}px`);
+    }
+
+    document.addEventListener("pointerover", event => {
+      const button = event.target.closest?.("button[data-tooltip]");
+      if (button && !button.disabled && !button.contains(event.relatedTarget)) showButtonTooltip(button);
+    });
+    document.addEventListener("pointerout", event => {
+      if (!activeTooltipButton || !activeTooltipButton.contains(event.target)) return;
+      if (activeTooltipButton.contains(event.relatedTarget)) return;
+      hideButtonTooltip();
+    });
+    document.addEventListener("focusin", event => {
+      const button = event.target.closest?.("button[data-tooltip]");
+      if (button) showButtonTooltip(button);
+    });
+    document.addEventListener("focusout", event => {
+      if (activeTooltipButton === event.target) hideButtonTooltip();
+    });
+    document.addEventListener("click", hideButtonTooltip, true);
+
+    window.addEventListener("resize", () => {
+      hideButtonTooltip();
+      requestAnimationFrame(() => {
+        const map = document.getElementById("grid-map");
+        if (map?.data?.length) Plotly.Plots.resize(map);
+      });
+    });
+
     function escapeHtml(value) {
       return String(value ?? "")
         .replaceAll("&", "&amp;")
@@ -889,14 +1318,14 @@
 
     function setBusy(isBusy) {
       busyOverlay.classList.toggle("visible", isBusy);
-      document.querySelectorAll("button").forEach(button => {
-        if (button.dataset.preserveDisabled) return;
+      document.querySelectorAll("button, input[type='checkbox']").forEach(control => {
+        if (control.dataset.preserveDisabled) return;
         if (isBusy) {
-          button.dataset.preBusyDisabled = button.disabled ? "1" : "0";
-          button.disabled = true;
+          control.dataset.preBusyDisabled = control.disabled ? "1" : "0";
+          control.disabled = true;
         } else {
-          button.disabled = button.dataset.preBusyDisabled === "1";
-          delete button.dataset.preBusyDisabled;
+          control.disabled = control.dataset.preBusyDisabled === "1";
+          delete control.dataset.preBusyDisabled;
         }
       });
       if (!isBusy) applyGameLock();
@@ -975,9 +1404,9 @@
         ["Status", game.status],
       ];
       document.getElementById("score-grid").innerHTML = metrics.map(([label, value]) => `
-        <div class="score-item">
-          <div class="score-item-label">${escapeHtml(label)}</div>
-          <div class="score-item-value">${escapeHtml(value)}</div>
+        <div class="data-item">
+          <div class="data-label">${escapeHtml(label)}</div>
+          <div class="data-value">${escapeHtml(value)}</div>
         </div>
       `).join("");
 
@@ -1013,7 +1442,7 @@
       gameCommandsLocked = !latestState.game.commands_enabled;
       const commandSelectors = [
         "#execute-step", "#execute-step-side", "#validate-switches",
-        "#switch-commands button", "#mobile-commands button",
+        "#switch-commands input[type='checkbox']", "#mobile-commands button",
         "#mobile-commands input"
       ];
       document.querySelectorAll(commandSelectors.join(",")).forEach(element => {
@@ -1029,19 +1458,13 @@
 
     function renderSummary(summary) {
       const metrics = [
-        ["Time Step", summary.time_step],
-        ["Event ID", summary.event_id],
-        ["Discovered Faults", summary.known_faults],
-        ["Energized P", summary.energized_active_power],
-        ["Weighted Energized |P|", summary.weighted_energized_load],
-        ["Grid Status", summary.source_status],
+        ["Time Step", summary.time_step], ["Event ID", summary.event_id],
+        ["Discovered Faults", summary.known_faults], ["Energized P", summary.energized_active_power],
+        ["Weighted Energized |P|", summary.weighted_energized_load], ["Grid Status", summary.source_status],
         ["Grid P/Q", `${summary.grid_active_power}/${summary.grid_reactive_power}`],
       ];
       document.getElementById("summary-grid").innerHTML = metrics.map(([label, value]) => `
-        <div class="metric">
-          <div class="metric-label">${escapeHtml(label)}</div>
-          <div class="metric-value">${escapeHtml(value)}</div>
-        </div>
+        <div class="data-item"><div class="data-label">${escapeHtml(label)}</div><div class="data-value">${escapeHtml(value)}</div></div>
       `).join("");
     }
 
@@ -1126,62 +1549,148 @@
       scrollZoom: false,
     };
 
-    let hoverTimer = null;
+    let hoveredMapRing = null;
 
-    function pixelKey(x, y) {
-      return `${x},${y}`;
+    function clearHoveredMapItem() {
+      const ring = hoveredMapRing;
+      if (!ring) return;
+      hoveredMapRing = null;
+      ring.classList.remove("visible");
+      window.setTimeout(() => ring.remove(), 180);
     }
 
-    function renderPixelZoom(x, y) {
-      if (!latestState?.figure) return;
-      const markerTrace = {
-        type: "scatter",
-        mode: "markers",
-        x: [x],
-        y: [y],
-        marker: {symbol: "square-open", size: 26, color: "#215fa6", line: {width: 2}},
-        hoverinfo: "skip",
-        showlegend: false,
+    function highlightHoveredMapItem(point) {
+      clearHoveredMapItem();
+      if (!point || !Number.isInteger(point.curveNumber) || !Number.isInteger(point.pointNumber)) return;
+
+      // The first trace is the background Pixel heatmap; visible item markers follow it.
+      const scatterTraceIndex = point.curveNumber - 1;
+      if (scatterTraceIndex < 0) return;
+      const traceGroup = document.querySelectorAll("#grid-map .scatterlayer .trace")[scatterTraceIndex];
+      const marker = traceGroup?.querySelectorAll(".point")[point.pointNumber];
+      if (!marker) return;
+      const bounds = marker.getBBox();
+      const map = document.getElementById("grid-map");
+      const ringGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      const markerTransform = marker.getAttribute("transform");
+      if (markerTransform) ringGroup.setAttribute("transform", markerTransform);
+      const padding = 6;
+      const ring = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      const setSegmentedOutline = (x, y, width, height) => {
+        ring.setAttribute("d", [
+          `M ${x} ${y} H ${x + width * 0.25}`,
+          `M ${x + width * 0.75} ${y} H ${x + width}`,
+          `M ${x} ${y + height} H ${x + width * 0.25}`,
+          `M ${x + width * 0.75} ${y + height} H ${x + width}`,
+          `M ${x} ${y} V ${y + height * 0.25}`,
+          `M ${x} ${y + height * 0.75} V ${y + height}`,
+          `M ${x + width} ${y} V ${y + height * 0.25}`,
+          `M ${x + width} ${y + height * 0.75} V ${y + height}`,
+        ].join(" "));
       };
-      const layout = {
-        ...latestState.figure.layout,
-        title: {text: `Pixel neighborhood around (${x}, ${y})`, x: 0.5, xanchor: "center", font: {size: 14}},
-        height: 360,
-        margin: {l: 40, r: 15, t: 38, b: 35},
-        uirevision: `pixel-${x}-${y}-${latestState.summary.time_step}`,
-        xaxis: {...latestState.figure.layout.xaxis, range: [x - 3.5, x + 3.5], fixedrange: true},
-        yaxis: {...latestState.figure.layout.yaxis, range: [y - 3.5, y + 3.5], fixedrange: true},
+      const hoveredTrace = point.data || point.fullData || {};
+      const contactsIndex = map.data.findIndex(item => item.name === `${hoveredTrace.name} contacts`);
+      const contactsLayerIndex = contactsIndex < 0
+        ? -1
+        : map._fullData.slice(0, contactsIndex).filter(item => item.type === "scatter").length;
+      const contactsGroup = contactsLayerIndex < 0
+        ? null
+        : document.querySelectorAll("#grid-map .scatterlayer .trace")[contactsLayerIndex];
+      const contactPoints = [...(contactsGroup?.querySelectorAll(".point") || [])];
+      const commonLayer = traceGroup.parentNode;
+      const pointInLayer = element => {
+        const svg = element.ownerSVGElement;
+        const pointInSvg = svg.createSVGPoint();
+        pointInSvg.x = 0;
+        pointInSvg.y = 0;
+        return pointInSvg.matrixTransform(element.getCTM()).matrixTransform(commonLayer.getCTM().inverse());
       };
-      Plotly.react("pixel-zoom", [...latestState.figure.data, markerTrace], layout, plotConfig);
+
+      if (contactPoints.length >= 2) {
+        const firstContact = pointInLayer(contactPoints[0]);
+        const secondContact = pointInLayer(contactPoints[1]);
+        const switchCenter = pointInLayer(marker);
+        const dx = secondContact.x - firstContact.x;
+        const dy = secondContact.y - firstContact.y;
+        const length = Math.hypot(dx, dy) + padding * 2;
+        const contactDiameter = Math.max(
+          contactPoints[0].getBBox().width,
+          contactPoints[0].getBBox().height,
+          contactPoints[1].getBBox().width,
+          contactPoints[1].getBBox().height,
+        );
+        const width = contactDiameter + padding * 2;
+        const midpointX = (firstContact.x + secondContact.x) / 2;
+        const midpointY = (firstContact.y + secondContact.y) / 2;
+        const angle = Math.atan2(dy, dx) * 180 / Math.PI;
+        const orientedBox = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        orientedBox.setAttribute(
+          "transform",
+          `translate(${midpointX - switchCenter.x} ${midpointY - switchCenter.y}) rotate(${angle})`,
+        );
+        setSegmentedOutline(-length / 2, -width / 2, length, width);
+        orientedBox.appendChild(ring);
+        ringGroup.appendChild(orientedBox);
+      } else {
+        setSegmentedOutline(
+          bounds.x - padding,
+          bounds.y - padding,
+          bounds.width + padding * 2,
+          bounds.height + padding * 2,
+        );
+        ringGroup.appendChild(ring);
+      }
+      ring.setAttribute("class", "map-hover-ring");
+      ring.setAttribute("aria-hidden", "true");
+      ringGroup.setAttribute("pointer-events", "none");
+      marker.parentNode.insertBefore(ringGroup, marker);
+      hoveredMapRing = ringGroup;
+      requestAnimationFrame(() => ring.classList.add("visible"));
     }
 
-    function inspectHoveredPixel(event) {
+    function renderHoveredMapElement(event) {
       const point = event?.points?.[0];
       if (!point) return;
-      const x = Math.round(Number(point.x));
-      const y = Math.round(Number(point.y));
-      const pixel = latestState?.pixels?.[pixelKey(x, y)];
-      if (!pixel) return;
+      highlightHoveredMapItem(point);
+      const trace = point.data || point.fullData || {};
+      const template = String(trace.hovertemplate || "");
+      const text = template
+        .replace(/<extra>[\s\S]*?<\/extra>/gi, "")
+        .replace(/<br\s*\/?\s*>/gi, "\n")
+        .replace(/<[^>]*>/g, "")
+        .replace(/%\{([^}]+)\}/g, (_, field) => {
+          const key = field.split(/[|:]/, 1)[0];
+          const value = key === "customdata" ? point.customdata : point[key];
+          return value == null ? "" : String(value);
+        })
+        .replaceAll("&nbsp;", " ")
+        .trim();
+      const lines = text.split("\n").map(line => line.trim()).filter(Boolean);
+      const fallbackName = String(trace.name || point.text || "Map element");
+      const title = lines.shift() || fallbackName;
+      const detailLines = [...new Set(lines)];
+      document.getElementById("map-hover-title").textContent = title;
+      document.getElementById("map-hover-details").textContent = detailLines.length
+        ? detailLines.join("\n")
+        : `Position: (${point.x}, ${point.y})`;
+    }
 
-      const details = [
-        `Pixel (${x}, ${y})`,
-        pixel.knowledge,
-        `Road L${pixel.road_level}`,
-      ];
-      if (pixel.nodes.length) details.push(`Node: ${pixel.nodes.join(", ")}`);
-      if (pixel.lines.length) details.push(`Line: ${pixel.lines.join(", ")}`);
-      if (pixel.faults.length) details.push(`Fault: ${pixel.faults.join(", ")}`);
-      document.getElementById("pixel-readout").textContent = details.join(" · ");
-
-      clearTimeout(hoverTimer);
-      hoverTimer = setTimeout(() => renderPixelZoom(x, y), 70);
+    function mapLayout(figure) {
+      const layout = {...figure.layout, autosize: true, paper_bgcolor: "transparent", plot_bgcolor: "transparent"};
+      delete layout.width;
+      delete layout.height;
+      return layout;
     }
 
     async function renderMap(figure) {
       const map = document.getElementById("grid-map");
-      await Plotly.react(map, figure.data, figure.layout, plotConfig);
+      clearHoveredMapItem();
+      await Plotly.react(map, figure.data, mapLayout(figure), plotConfig);
       map.removeAllListeners?.("plotly_hover");
-      map.on("plotly_hover", inspectHoveredPixel);
+      map.removeAllListeners?.("plotly_unhover");
+      map.on("plotly_hover", renderHoveredMapElement);
+      map.on("plotly_unhover", clearHoveredMapItem);
+      requestAnimationFrame(() => Plotly.Plots.resize(map));
     }
 
     function delay(milliseconds) {
@@ -1192,7 +1701,14 @@
       if (!frames?.length) return;
       const map = document.getElementById("grid-map");
       for (const frame of frames) {
-        await Plotly.react(map, frame.figure.data, frame.figure.layout, plotConfig);
+        clearHoveredMapItem();
+        await Plotly.react(map, frame.figure.data, mapLayout(frame.figure), plotConfig);
+        map.removeAllListeners?.("plotly_hover");
+        map.removeAllListeners?.("plotly_unhover");
+        map.on("plotly_hover", renderHoveredMapElement);
+        map.on("plotly_unhover", clearHoveredMapItem);
+        await new Promise(resolve => requestAnimationFrame(resolve));
+        await Plotly.Plots.resize(map);
         await delay(350);
       }
     }
@@ -1249,37 +1765,32 @@
       }
     }
 
-    function switchButtonText(item, pending) {
-      if (item.state === "unknown") return "Unavailable";
-      if (pending) return "Cancel";
-      return item.state === "closed" ? "Open" : "Close";
-    }
-
     function renderSwitchCommands() {
       const container = document.getElementById("switch-commands");
       container.innerHTML = latestState.commands.switches.map(item => {
         const pending = pendingSwitches[item.name] ?? null;
+        const isClosed = (pending || item.state) === "closed";
+        const unavailable = item.disabled || item.state === "unknown";
+        const stateLabel = unavailable ? "Unavailable" : (isClosed ? "Closed" : "Open");
         return `
-          <div class="switch-card">
+          <div class="switch-card ${pending ? "pending" : ""}">
             <div class="switch-line">
               <strong>${escapeHtml(item.name)}</strong>
-              <span class="badge ${escapeHtml(item.state)}">${escapeHtml(item.state)}</span>
+              <label class="switch" title="${escapeHtml(item.name)}: ${stateLabel}">
+                <input type="checkbox" data-switch-name="${escapeHtml(item.name)}" aria-label="${escapeHtml(item.name)}: ${stateLabel}" ${isClosed ? "checked" : ""} ${unavailable ? "disabled data-preserve-disabled='1' data-unavailable='1'" : ""}>
+                <span class="slider"></span>
+              </label>
             </div>
-            ${pending ? `<div class="badge pending" style="margin-bottom:6px">${escapeHtml(pending)}</div>` : ""}
-            <button
-              data-switch-name="${escapeHtml(item.name)}"
-              ${item.disabled ? "disabled data-preserve-disabled='1'" : ""}
-            >${escapeHtml(switchButtonText(item, pending))}</button>
           </div>
         `;
       }).join("");
 
-      container.querySelectorAll("button[data-switch-name]").forEach(button => {
-        button.addEventListener("click", () => {
-          const name = button.dataset.switchName;
+      container.querySelectorAll("input[data-switch-name]").forEach(input => {
+        input.addEventListener("change", () => {
+          const name = input.dataset.switchName;
           const item = latestState.commands.switches.find(candidate => candidate.name === name);
-          const opposite = item.state === "closed" ? "opened" : "closed";
-          pendingSwitches[name] = pendingSwitches[name] === opposite ? null : opposite;
+          const targetState = input.checked ? "closed" : "opened";
+          pendingSwitches[name] = targetState === item.state ? null : targetState;
           invalidateSwitchValidation(
             "Switch plan changed. Validate it again before entering MPS power or executing the step."
           );
@@ -1289,15 +1800,15 @@
       });
     }
 
-    function commandButton(name, type, active, label) {
-      return `<button data-unit-name="${escapeHtml(name)}" data-command-type="${type}" class="${active ? "active" : ""}">${label}</button>`;
+    function commandButton(name, type, active, label, tooltip = "") {
+      const tooltipAttribute = tooltip ? `data-tooltip="${escapeHtml(tooltip)}"` : "";
+      return `<button data-unit-name="${escapeHtml(name)}" data-command-type="${type}" class="${active ? "active" : ""}" ${tooltipAttribute}>${label}</button>`;
     }
 
     function renderMoveInputs(unit, command) {
       const lastIndex = command.waypoints.length - 1;
       return `
         <div class="waypoint-grid">
-          <div></div><div class="small-note">X</div><div class="small-note">Y</div><div></div>
           ${command.waypoints.map((point, index) => {
             const label = index === lastIndex ? "Final" : `Via ${index + 1}`;
             const removeButton = index === lastIndex
@@ -1318,9 +1829,7 @@
     }
 
     function renderRepairInputs(unit, command) {
-      if (!unit.repairable_faults.length) {
-        return `<div class="small-note">Repaire is unavailable unless this RC is located on a known active fault and has remaining resources.</div>`;
-      }
+      if (!unit.repairable_faults.length) return "";
       return `
         <div class="repair-faults">
           ${unit.repairable_faults.map(fault => `
@@ -1364,8 +1873,8 @@
     }
 
     function pendingDescription(unit, command) {
-      if (command.type === "continue") return "Continue the current state/command.";
-      if (command.type === "stay") return "Stay: enter Idle at the current position.";
+      if (command.type === "continue") return "Continue";
+      if (command.type === "stay") return "Stay";
       if (command.type === "move") {
         const points = command.waypoints
           .filter(point => point.x !== "" && point.y !== "")
@@ -1418,10 +1927,10 @@
               Position ${escapeHtml(JSON.stringify(unit.position))} · Speed ${escapeHtml(unit.move_speed)} · Range ${escapeHtml(unit.inspection_range)} · Resources/Energy ${escapeHtml(resourceText)} · Remaining path ${escapeHtml(unit.remaining_path_pixels)}
             </div>
             <div class="segmented ${(!isRc && !isMps) ? "three" : ""}">
-              ${commandButton(unit.name, "continue", command.type === "continue", "Continue")}
-              ${commandButton(unit.name, "move", command.type === "move", "Move")}
-              ${commandButton(unit.name, "stay", command.type === "stay", "Stay")}
-              ${isRc ? commandButton(unit.name, "repair", command.type === "repair", "Repaire") : ""}
+              ${commandButton(unit.name, "continue", command.type === "continue", "Continue", "Continue the object's current state or command for this step.")}
+              ${commandButton(unit.name, "move", command.type === "move", "Move", "Set the object's route with one or more waypoints.")}
+              ${commandButton(unit.name, "stay", command.type === "stay", "Stay", "Enter Idle at the object's current position.")}
+              ${isRc ? commandButton(unit.name, "repair", command.type === "repair", "Repaire", unit.repairable_faults.length ? "" : "Repair is unavailable unless this RC is on a known active fault and has remaining resources.") : ""}
               ${isMps ? commandButton(unit.name, "supply", command.type === "supply", "Supply") : ""}
             </div>
             <div class="command-details">
@@ -1539,18 +2048,12 @@
           }
         });
       }
-      renderSummary(state.summary);
       renderScore(state.game);
-      renderStatusTables(state.tables, state.objects);
+      renderSummary(state.summary);
       renderMap(state.figure);
-      if (!document.getElementById("pixel-zoom").data) {
-        renderPixelZoom(0, 0);
-      }
       renderSwitchCommands();
       renderMobileCommands();
-      setSwitchValidationStatus(
-        "Set provisional Switch actions, then validate them before entering MPS power."
-      );
+      setSwitchValidationStatus("");
       showMessage(state.message || state.summary.stage, "success");
       applyGameLock();
     }
@@ -1721,6 +2224,20 @@
     requestJson("/api/state")
       .then(state => renderAll(state, true))
       .catch(error => showMessage(error.message, "error"));
+  </script>
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const button = document.getElementById("theme-toggle");
+      const apply = theme => {
+        root.dataset.theme = theme;
+        button.textContent = theme === "dark" ? "Light theme" : "Dark theme";
+        button.setAttribute("aria-pressed", String(theme === "dark"));
+        try { localStorage.setItem("dsr-theme", theme); } catch (_) {}
+      };
+      apply(root.dataset.theme || "light");
+      button.addEventListener("click", () => apply(root.dataset.theme === "dark" ? "light" : "dark"));
+    })();
   </script>
 </body>
 </html>

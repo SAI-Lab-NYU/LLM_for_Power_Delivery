@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Score &amp; E Plots | DSR Grid Map</title>
+  <script src="/plotly.min.js"></script>
+  <style>
+    :root {
+      --page: #ffffff;
+      --panel: #ffffff;
+      --border: #d0d5dc;
+      --text: #20252b;
+      --muted: #59616b;
+      --accent: #215fa6;
+      --danger: #a92d2d;
+      --success: #1e7a3d;
+      --score: #215fa6;
+      --energy: #087769;
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --page: #11161d;
+      --panel: #1b222b;
+      --border: #35404e;
+      --text: #e5ebf2;
+      --muted: #a8b3c2;
+      --accent: #4b91e2;
+      --danger: #ff7777;
+      --success: #68d391;
+      --score: #75b5ff;
+      --energy: #61cbb8;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--page); color: var(--text); font-family: Inter, "Segoe UI", Arial, sans-serif; }
+    main { max-width: 1280px; margin: 0 auto; padding: clamp(16px, 4vw, 40px); }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 16px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+    }
+    header h1 { margin: 0 auto 0 0; font-size: 20px; font-weight: 650; }
+    header a, header button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 11px;
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      background: var(--panel);
+      color: var(--text);
+      font: inherit;
+      text-align: center;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    header a:hover, header button:hover:not(:disabled) { border-color: var(--accent); }
+    header button:disabled { opacity: .48; cursor: not-allowed; }
+    header .danger { border-color: #d7b7b7; color: var(--danger); }
+    :root[data-theme="dark"] header .danger { color: var(--text); }
+    main > h2 { margin: 0; font-size: clamp(22px, 4vw, 30px); }
+    #action-message {
+      margin: 10px 16px 0;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      background: var(--panel);
+      color: var(--muted);
+    }
+    #action-message.success { color: var(--success); }
+    #action-message.error { color: var(--danger); }
+    #status { color: var(--muted); margin: 16px 0; }
+    .charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .charts[hidden] { display: none; }
+    section { min-width: 0; padding: 16px 12px 4px; border: 1px solid var(--border); border-radius: 4px; background: var(--panel); }
+    section h3 { margin: 0 8px; font-size: 17px; }
+    .chart { height: 330px; }
+    @media (max-width: 820px) {
+      header h1 { width: 100%; }
+    }
+    @media (max-width: 760px) {
+      .charts { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
+  <script>try { document.documentElement.dataset.theme = localStorage.getItem("dsr-theme") || "light"; } catch (_) {}</script>
+</head>
+<body>
+  <header>
+    <h1>DSR Grid Map V23-HF4</h1>
+    <a href="/">Dashboard</a>
+    <a href="/inspector">Status &amp; Inspector</a>
+    <a href="/text" target="_blank" rel="noopener">Text Interface</a>
+    <button id="theme-toggle" type="button" aria-pressed="false">Dark theme</button>
+    <button id="load-base" type="button">Load Base Map</button>
+    <button id="load-scenario" type="button">Reset</button>
+    <button id="exit-server" class="danger" type="button">Exit</button>
+  </header>
+  <div id="action-message" role="status" hidden></div>
+  <main>
+    <h2>Score &amp; E Plots</h2>
+    <p id="status" role="status">Loading score history…</p>
+    <div id="charts" class="charts" hidden>
+      <section aria-labelledby="score-title">
+        <h3 id="score-title">Score by step</h3>
+        <div id="score-plot" class="chart"></div>
+      </section>
+      <section aria-labelledby="energy-title">
+        <h3 id="energy-title">Remaining mobile power source energy by step</h3>
+        <div id="energy-plot" class="chart"></div>
+        <p id="energy-empty" hidden>No mobile power sources in this scenario.</p>
+      </section>
+    </div>
+  </main>
+  <script>
+    const root = document.documentElement;
+    const charts = document.getElementById("charts");
+    const status = document.getElementById("status");
+    const themeButton = document.getElementById("theme-toggle");
+    const actionButtons = ["load-base", "load-scenario", "exit-server"]
+      .map(id => document.getElementById(id));
+    const actionMessage = document.getElementById("action-message");
+    let lastRender;
+    let refreshTimer;
+    let refreshing = false;
+    let actionInProgress = false;
+    let serverStopped = false;
+
+    function applyTheme(theme) {
+      const dark = theme === "dark";
+      root.dataset.theme = dark ? "dark" : "light";
+      themeButton.textContent = dark ? "Light theme" : "Dark theme";
+      themeButton.setAttribute("aria-pressed", String(dark));
+    }
+
+    function showActionMessage(message, kind = "") {
+      actionMessage.textContent = message;
+      actionMessage.className = kind;
+      actionMessage.hidden = false;
+    }
+
+    async function runServerAction(path, payload, pendingMessage) {
+      actionInProgress = true;
+      actionButtons.forEach(button => { button.disabled = true; });
+      showActionMessage(pendingMessage);
+      try {
+        const response = await fetch(path, {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify(payload),
+        });
+        const result = await response.json();
+        if (!response.ok || result.ok === false) {
+          throw new Error(result.message || "Simulator request failed.");
+        }
+        if (path === "/api/shutdown") {
+          serverStopped = true;
+          window.clearTimeout(refreshTimer);
+        }
+        showActionMessage(result.message, "success");
+      } catch (error) {
+        showActionMessage(error.message, "error");
+      } finally {
+        actionInProgress = false;
+        actionButtons.forEach(button => { button.disabled = serverStopped; });
+        if (!serverStopped) refreshPlots();
+      }
+    }
+
+    function renderPlot(id, series, label, colorName) {
+      const styles = getComputedStyle(root);
+      const color = styles.getPropertyValue(colorName).trim();
+      const gridcolor = styles.getPropertyValue("--border").trim();
+      const traces = series.map(({name, values}) => ({
+        name,
+        x: values.map((_, step) => step),
+        y: values,
+        type: "scatter",
+        mode: "lines+markers",
+        line: {width: 2},
+        marker: {size: 7},
+        hovertemplate: `${name}<br>Step %{x}<br>${label} = %{y}<extra></extra>`,
+      }));
+      return Plotly.react(id, traces, {
+        colorway: [color, "#ad6348", "#9169bc", "#477f97", "#a77d24"],
+        paper_bgcolor: "transparent",
+        plot_bgcolor: "transparent",
+        font: {color: styles.getPropertyValue("--text").trim(), family: 'Inter, "Segoe UI", Arial, sans-serif'},
+        margin: {l: 42, r: 16, t: 26, b: 52},
+        xaxis: {title: {text: "Step taken"}, gridcolor, dtick: traces[0].x.length <= 20 ? 1 : undefined, tickformat: "d", zeroline: false},
+        yaxis: {title: {text: label}, gridcolor, automargin: true, rangemode: "tozero", zerolinecolor: gridcolor},
+        showlegend: traces.length > 1,
+        legend: {orientation: "h", y: 1.04, yanchor: "bottom"},
+      }, {responsive: true, displaylogo: false});
+    }
+
+    async function refreshPlots() {
+      if (refreshing || actionInProgress || serverStopped) return;
+      window.clearTimeout(refreshTimer);
+      refreshing = true;
+      try {
+        const response = await fetch("/api/game/score-history", {cache: "no-store"});
+        if (!response.ok) throw new Error("Score history request failed");
+        const game = await response.json();
+        if (actionInProgress || serverStopped) return;
+        const renderKey = JSON.stringify([game, root.dataset.theme]);
+        if (renderKey === lastRender) return;
+
+        const stepCount = game.score_history.length;
+        charts.hidden = stepCount === 0;
+        if (stepCount) {
+          const sourceNames = Object.keys(game.mps_energy_history[0]);
+          document.getElementById("energy-empty").hidden = sourceNames.length > 0;
+          document.getElementById("energy-plot").hidden = sourceNames.length === 0;
+          const plots = [renderPlot("score-plot", [{name: "Score", values: game.score_history}], "Score", "--score")];
+          if (sourceNames.length) {
+            const energySeries = sourceNames.map(name => ({
+              name,
+              values: game.mps_energy_history.map(snapshot => snapshot[name]),
+            }));
+            plots.push(renderPlot("energy-plot", energySeries, "E (kW·step)", "--energy"));
+          }
+          await Promise.all(plots);
+          const details = [`Current step ${stepCount - 1}`];
+          if (game.locked) {
+            details.push("Score locked at zero");
+          } else if (game.projected_steps) {
+            details.push(`Final score includes ${game.projected_steps} projected ${game.projected_steps === 1 ? "step" : "steps"}`);
+          }
+          status.textContent = details.join(" · ");
+        } else {
+          status.textContent = "Load a fault scenario in the dashboard to start plotting.";
+        }
+        lastRender = renderKey;
+      } catch (_) {
+        lastRender = undefined;
+        status.textContent = "Could not update the plots. Retrying…";
+      } finally {
+        refreshing = false;
+        if (!serverStopped) refreshTimer = window.setTimeout(refreshPlots, 2000);
+      }
+    }
+
+    applyTheme(root.dataset.theme);
+    themeButton.addEventListener("click", () => {
+      applyTheme(root.dataset.theme === "dark" ? "light" : "dark");
+      try { localStorage.setItem("dsr-theme", root.dataset.theme); } catch (_) {}
+      refreshPlots();
+    });
+    window.addEventListener("storage", event => {
+      if (event.key !== "dsr-theme") return;
+      applyTheme(event.newValue);
+      refreshPlots();
+    });
+    document.getElementById("load-base").addEventListener("click", () => {
+      runServerAction("/api/load", {mode: "base"}, "Loading base map…");
+    });
+    document.getElementById("load-scenario").addEventListener("click", () => {
+      runServerAction("/api/load", {mode: "scenario"}, "Loading fault scenario…");
+    });
+    document.getElementById("exit-server").addEventListener("click", () => {
+      runServerAction("/api/shutdown", {}, "Shutting down server…");
+    });
+    refreshPlots();
+  </script>
+</body>
+</html>

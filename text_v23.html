@@ -6,14 +6,20 @@
   <title>DSR Text Simulator v23</title>
   <style>
     :root {
-      --page: #f5f6f8;
+      --page: #ffffff;
       --panel: #ffffff;
-      --border: #d9dde3;
-      --text: #1e2630;
-      --muted: #66717f;
+      --border: #d0d5dc;
+      --text: #20252b;
+      --muted: #59616b;
       --accent: #215fa6;
       --danger: #a92d2d;
       --success: #1e7a3d;
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --page: #11161d; --panel: #1b222b; --border: #35404e;
+      --text: #e5ebf2; --muted: #a8b3c2; --accent: #4b91e2;
+      --danger: #ff7777; --success: #68d391;
     }
     * { box-sizing: border-box; }
     body {
@@ -31,15 +37,21 @@
     }
     header h1 { margin: 0 auto 0 0; font-size: 21px; }
     a, button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      vertical-align: middle;
       border: 1px solid var(--border);
-      border-radius: 7px;
-      background: #fff;
+      border-radius: 3px;
+      background: var(--panel);
       color: var(--text);
       padding: 8px 11px;
       text-decoration: none;
       cursor: pointer;
       font: inherit;
     }
+    a:hover, button:hover:not(:disabled) { border-color: var(--accent); }
     button.primary {
       border-color: var(--accent);
       background: var(--accent);
@@ -51,13 +63,16 @@
       margin-bottom: 12px;
       padding: 10px 12px;
       border: 1px solid var(--border);
-      border-radius: 8px;
-      background: #fff;
+      border-radius: 0;
+      background: var(--panel);
       color: var(--muted);
       white-space: pre-wrap;
     }
     .message.success { color: var(--success); border-color: #b8dac3; }
     .message.error { color: var(--danger); border-color: #e5bcbc; }
+    :root[data-theme="dark"] textarea { background: #242d38; color: var(--text); }
+    :root[data-theme="dark"] .message.success { background: #173024; border-color: #28583d; }
+    :root[data-theme="dark"] .message.error { background: #351f23; border-color: #684047; }
     .layout {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -66,7 +81,7 @@
     .panel {
       min-width: 0;
       border: 1px solid var(--border);
-      border-radius: 9px;
+      border-radius: 0;
       background: var(--panel);
       overflow: hidden;
     }
@@ -91,7 +106,7 @@
       border: 0;
       padding: 12px;
       outline: none;
-      background: #fbfcfd;
+      background: #fff;
       color: #1c2733;
       font: 12px/1.45 Consolas, Menlo, monospace;
       tab-size: 2;
@@ -108,12 +123,14 @@
       textarea { min-height: 450px; }
     }
   </style>
+  <script>try { document.documentElement.dataset.theme = localStorage.getItem("dsr-theme") || "light"; } catch (_) {}</script>
 </head>
 <body>
   <header>
     <h1>DSR Text Simulator v23</h1>
     <a href="/">Graphical Simulator</a>
     <a href="/api/text/state.txt" target="_blank">Raw State TXT</a>
+    <button id="theme-toggle" type="button" aria-pressed="false">Dark theme</button>
   </header>
 
   <div id="message" class="message">Loading the current simulator state...</div>
@@ -270,6 +287,20 @@ Time step, score history, object positions, resources, and commands were reset.`
 
     commandBox.value = JSON.stringify(exampleCommand, null, 2);
     refreshState();
+  </script>
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const button = document.getElementById("theme-toggle");
+      const apply = theme => {
+        root.dataset.theme = theme;
+        button.textContent = theme === "dark" ? "Light theme" : "Dark theme";
+        button.setAttribute("aria-pressed", String(theme === "dark"));
+        try { localStorage.setItem("dsr-theme", theme); } catch (_) {}
+      };
+      apply(root.dataset.theme || "light");
+      button.addEventListener("click", () => apply(root.dataset.theme === "dark" ? "light" : "dark"));
+    })();
   </script>
 </body>
 </html>
